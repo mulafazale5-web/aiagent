@@ -149,20 +149,20 @@ export function StudyDeck({
           </div>
           <div className="py-2.5">
             <p className="font-medium text-slate-800">
-              02. Plain Spoken Math &amp; Logic
+              02. Plain, Clear Explanations
             </p>
             <p className="mt-0.5 leading-relaxed">
-              Every response avoids clutter and reads naturally aloud across
-              both voice calls and text.
+              Every response stays concise and easy to follow without walls of
+              jargon.
             </p>
           </div>
           <div className="py-2.5 last:pb-0">
             <p className="font-medium text-slate-800">
-              03. Interrupt Anytime on Voice
+              03. Outline &amp; Debug Together
             </p>
             <p className="mt-0.5 leading-relaxed">
-              Jump in mid-sentence during a call—Nova stops immediately and
-              answers your new question.
+              Share your attempt in the scratchpad or attach a problem image to
+              spot issues step by step.
             </p>
           </div>
         </div>

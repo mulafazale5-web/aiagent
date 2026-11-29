@@ -2,9 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ChatThread } from './components/ChatThread';
 import { StudyDeck } from './components/StudyDeck';
 import { TopBar } from './components/TopBar';
-import { VoiceStage } from './components/VoiceStage';
 import { NOVA_INITIAL_GREETING } from './data/studyPresets';
-import { useVoiceCall } from './hooks/useVoiceCall';
 import { apiFetch } from './utils/api';
 import {
   ChatImageAttachment,
@@ -25,7 +23,6 @@ function createInitialGreeting(): ChatMessage {
     role: 'model',
     text: NOVA_INITIAL_GREETING,
     timestamp: formatTimeNow(),
-    channel: 'text',
   };
 }
 
@@ -38,90 +35,8 @@ export default function App() {
   const [isSending, setIsSending] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
 
-  const [liveInputCaption, setLiveInputCaption] = useState('');
-  const [liveOutputCaption, setLiveOutputCaption] = useState('');
-
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
-
-  const getConversationSummary = useCallback(() => {
-    const current = messagesRef.current;
-    const hasUserHistory = current.some((m) => m.role === 'user');
-    const history = current.map((m) => ({
-      role: m.role,
-      text: m.text,
-    }));
-    const summary = current
-      .slice(-10)
-      .map((m) => `${m.role === 'user' ? 'Student' : 'Nova'}: ${m.text}`)
-      .join('\n');
-    return { summary, hasUserHistory, history };
-  }, []);
-
-  const handleVoiceInputTranscript = useCallback(
-    (text: string, isFinal: boolean) => {
-      if (!isFinal) {
-        setLiveInputCaption(text);
-        return;
-      }
-      setLiveInputCaption('');
-      const clean = text.trim();
-      if (!clean) return;
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `voice-user-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          role: 'user',
-          text: clean,
-          timestamp: formatTimeNow(),
-          channel: 'voice',
-        },
-      ]);
-    },
-    []
-  );
-
-  const handleVoiceOutputTranscript = useCallback(
-    (text: string, isFinal: boolean) => {
-      if (!isFinal) {
-        setLiveOutputCaption(text);
-        return;
-      }
-      setLiveOutputCaption('');
-      const clean = text.trim();
-      if (!clean) return;
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `voice-nova-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          role: 'model',
-          text: clean,
-          timestamp: formatTimeNow(),
-          channel: 'voice',
-        },
-      ]);
-    },
-    []
-  );
-
-  const {
-    status: callStatus,
-    errorMessage: callError,
-    isMuted,
-    durationSeconds,
-    micLevelRef,
-    novaLevelRef,
-    startCall,
-    endCall,
-    toggleMute,
-    sendContextText,
-  } = useVoiceCall({
-    focus: activeFocus,
-    scratchpad,
-    getConversationSummary,
-    onInputTranscript: handleVoiceInputTranscript,
-    onOutputTranscript: handleVoiceOutputTranscript,
-  });
 
   const handleSendMessage = useCallback(
     async (text: string, image?: ChatImageAttachment) => {
@@ -135,7 +50,6 @@ export default function App() {
         role: 'user',
         text: trimmed,
         timestamp: formatTimeNow(),
-        channel: 'text',
         image: image
           ? {
               mimeType: image.mimeType,
@@ -146,20 +60,12 @@ export default function App() {
           : undefined,
       };
 
-      // If on an active live voice call and no image attached, inject directly into the live call
-      if (callStatus === 'connected' && !image) {
-        setMessages((prev) => [...prev, userMessage]);
-        sendContextText(trimmed);
-        return;
-      }
-
       const assistantId = `nova-${Date.now()}`;
       const assistantPlaceholder: ChatMessage = {
         id: assistantId,
         role: 'model',
         text: '',
         timestamp: formatTimeNow(),
-        channel: 'text',
         isStreaming: true,
       };
 
@@ -262,7 +168,7 @@ export default function App() {
         setIsSending(false);
       }
     },
-    [activeFocus, scratchpad, callStatus, sendContextText]
+    [activeFocus, scratchpad]
   );
 
   const handleShareScratchpad = useCallback(() => {
@@ -274,14 +180,9 @@ export default function App() {
   }, [scratchpad, handleSendMessage]);
 
   const handleResetSession = useCallback(() => {
-    if (callStatus === 'connected' || callStatus === 'connecting') {
-      endCall();
-    }
-    setLiveInputCaption('');
-    setLiveOutputCaption('');
     setChatError(null);
     setMessages([createInitialGreeting()]);
-  }, [callStatus, endCall]);
+  }, []);
 
   const handleNavigate = useCallback(
     (section: 'workspace' | 'focus' | 'scratchpad' | 'method') => {
@@ -302,37 +203,18 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       <TopBar
-        callStatus={callStatus}
-        onStartCall={startCall}
-        onEndCall={endCall}
+        onResetSession={handleResetSession}
         onNavigate={handleNavigate}
       />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-6 py-6">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
           <div id="workspace-stage" className="lg:col-span-8 flex flex-col">
-            <VoiceStage
-              status={callStatus}
-              errorMessage={callError}
-              isMuted={isMuted}
-              durationSeconds={durationSeconds}
-              micLevelRef={micLevelRef}
-              novaLevelRef={novaLevelRef}
-              liveInputCaption={liveInputCaption}
-              liveOutputCaption={liveOutputCaption}
-              onToggleMute={toggleMute}
-              onEndCall={endCall}
-              onRetryCall={startCall}
-            />
-
             <ChatThread
               messages={messages}
               isSending={isSending}
               chatError={chatError}
-              callStatus={callStatus}
               onSendMessage={handleSendMessage}
-              onStartCall={startCall}
-              onResetSession={handleResetSession}
               onDismissError={() => setChatError(null)}
             />
           </div>

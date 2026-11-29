@@ -37,7 +37,6 @@ export default async function handler(req: Request): Promise<Response> {
       focus: typeof body.focus === 'string' ? body.focus : undefined,
       scratchpad:
         typeof body.scratchpad === 'string' ? body.scratchpad : undefined,
-      mode: 'text',
     });
 
     const geminiStream = await openChatStreamWithRetry(

@@ -1,5 +1,5 @@
 export async function apiFetch(
-  endpointName: 'health' | 'chat' | 'tts' | 'voice-turn',
+  endpointName: 'health' | 'chat',
   init?: RequestInit
 ): Promise<Response> {
   const primaryUrl = `/api/${endpointName}`;

@@ -12,10 +12,6 @@ export default async function handler(req: Request): Promise<Response> {
     JSON.stringify({
       status: 'ok',
       envConfigured: hasConfiguredGeminiApiKey(),
-      capabilities: {
-        liveWebsocket: false,
-        voiceTurn: true,
-      },
     }),
     {
       status: 200,

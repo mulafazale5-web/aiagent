@@ -1,21 +1,11 @@
-import { Phone, PhoneOff } from 'lucide-react';
-import { VoiceCallStatus } from '../types/study';
+import { RotateCcw } from 'lucide-react';
 
 interface TopBarProps {
-  callStatus: VoiceCallStatus;
-  onStartCall: () => void;
-  onEndCall: () => void;
+  onResetSession: () => void;
   onNavigate: (section: 'workspace' | 'focus' | 'scratchpad' | 'method') => void;
 }
 
-export function TopBar({
-  callStatus,
-  onStartCall,
-  onEndCall,
-  onNavigate,
-}: TopBarProps) {
-  const isCallActive = callStatus === 'connected' || callStatus === 'connecting';
-
+export function TopBar({ onResetSession, onNavigate }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-8 px-6 py-3.5">
@@ -65,25 +55,14 @@ export function TopBar({
         </nav>
 
         <div className="flex items-center shrink-0">
-          {isCallActive ? (
-            <button
-              type="button"
-              onClick={onEndCall}
-              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
-            >
-              <PhoneOff className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>End Voice Call</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onStartCall}
-              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-sky-800 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
-            >
-              <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Start Voice Call</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={onResetSession}
+            className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-sky-800 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+          >
+            <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>New Session</span>
+          </button>
         </div>
       </div>
     </header>

@@ -8,8 +8,6 @@ export interface StudyFocusOption {
   samplePrompts: string[];
 }
 
-export type MessageChannel = 'text' | 'voice';
-
 export interface ChatImageAttachment {
   data: string; // base64 without data URL prefix
   mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
@@ -22,7 +20,6 @@ export interface ChatMessage {
   role: 'user' | 'model';
   text: string;
   timestamp: string;
-  channel: MessageChannel;
   image?: {
     mimeType: string;
     data: string;
@@ -31,9 +28,3 @@ export interface ChatMessage {
   };
   isStreaming?: boolean;
 }
-
-export type VoiceCallStatus =
-  | 'idle'
-  | 'connecting'
-  | 'connected'
-  | 'error';
